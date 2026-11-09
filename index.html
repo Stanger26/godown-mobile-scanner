@@ -41,7 +41,8 @@
       <input id="staffId" autocomplete="username" placeholder="Enter your staff ID">
       <label for="staffPin">Personal PIN</label>
       <input id="staffPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter your PIN">
-      <button class="primary" type="button" disabled>Sign in — setup pending</button>
+      <button class="primary" type="button" id="loginBtn">Sign in</button>
+      <p id="loginStatus" role="status" aria-live="polite"></p>
       <p class="note">Individual staff accounts will be connected securely to your inventory system before sign-in is enabled.</p>
     </section>
 
@@ -56,5 +57,63 @@
       <p class="note">The scanner will identify the product before any stock quantity is changed.</p>
     </section>
   </main>
+  
+<script>
+  const API_URL =
+    "https://amrut-mobile-api.amolhabibb.workers.dev/login";
+
+  let mobileSession = null;
+
+  const loginBtn = document.getElementById("loginBtn");
+  const loginStatus = document.getElementById("loginStatus");
+  const staffIdInput = document.getElementById("staffId");
+  const staffPinInput = document.getElementById("staffPin");
+
+  loginBtn.addEventListener("click", async () => {
+    const staffId = staffIdInput.value.trim().toUpperCase();
+    const pin = staffPinInput.value.trim();
+
+    if (!/^STF\d{3}$/.test(staffId) || !/^\d{6}$/.test(pin)) {
+      loginStatus.textContent = "Enter a valid Staff ID and 6-digit PIN.";
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginStatus.textContent = "Signing in...";
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ staffId, pin })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success ||
+          typeof result.token !== "string") {
+        throw new Error(result.message || "Sign-in failed.");
+      }
+
+      // Keep the session in memory, not localStorage.
+      mobileSession = result.token;
+      staffPinInput.value = "";
+
+      document.getElementById("signIn").classList.add("hidden");
+      document.getElementById("scanner").classList.remove("hidden");
+
+      const heading = document.querySelector("#scanner h2");
+      heading.textContent = "Welcome, " + result.staffName;
+
+    } catch (error) {
+      loginStatus.textContent =
+        error.message || "Could not connect. Try again.";
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+</script>
 </body>
 </html>
