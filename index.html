@@ -53,11 +53,22 @@
         <button type="button">Stock Out</button>
       </div>
       <h2>Scan product barcode</h2>
-      <div class="camera"><div><span>📷</span>Camera scanner will appear here</div></div>
+      
+<div id="reader"></div>
+<button class="primary" id="startCamera" type="button">
+  Start Camera
+</button>
+<button id="stopCamera" type="button" hidden>
+  Stop Camera
+</button>
+<p id="scanResult" role="status" aria-live="polite"></p>
+
       <p class="note">The scanner will identify the product before any stock quantity is changed.</p>
     </section>
   </main>
-  
+ 
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+ 
 <script>
   const API_URL =
     "https://amrut-mobile-api.amolhabibb.workers.dev/login";
@@ -114,6 +125,70 @@
       loginBtn.disabled = false;
     }
   });
+  
+  let qrScanner = null;
+  let cameraRunning = false;
+  let scanFound = false;
+
+  const startCamera = document.getElementById("startCamera");
+  const stopCamera = document.getElementById("stopCamera");
+  const scanResult = document.getElementById("scanResult");
+
+  startCamera.addEventListener("click", async () => {
+    if (!mobileSession || cameraRunning) return;
+
+    startCamera.disabled = true;
+    scanResult.textContent = "Opening camera...";
+
+    try {
+      if (!window.Html5Qrcode) {
+        throw new Error("Scanner library could not load.");
+      }
+
+      qrScanner = new Html5Qrcode("reader");
+      scanFound = false;
+
+      await qrScanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 260, height: 130 } },
+        async (decodedText) => {
+          if (scanFound) return;
+          scanFound = true;
+
+          scanResult.textContent = "Barcode: " + decodedText;
+
+          await qrScanner.stop();
+          cameraRunning = false;
+          startCamera.hidden = false;
+          stopCamera.hidden = true;
+          startCamera.disabled = false;
+        },
+        () => {}
+      );
+
+      cameraRunning = true;
+      startCamera.hidden = true;
+      stopCamera.hidden = false;
+      scanResult.textContent = "Point your camera at a barcode.";
+
+    } catch (error) {
+      startCamera.disabled = false;
+      scanResult.textContent =
+        "Camera error: " + (error.message || error);
+    }
+  });
+
+  stopCamera.addEventListener("click", async () => {
+    if (!qrScanner || !cameraRunning) return;
+
+    await qrScanner.stop();
+    cameraRunning = false;
+    startCamera.hidden = false;
+    stopCamera.hidden = true;
+    startCamera.disabled = false;
+    scanResult.textContent = "Camera stopped.";
+  });
+
 </script>
 </body>
 </html>
