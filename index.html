@@ -145,12 +145,27 @@
         throw new Error("Scanner library could not load.");
       }
 
-      qrScanner = new Html5Qrcode("reader");
+      qrScanner = new Html5Qrcode("reader", {
+  formatsToSupport: [
+    Html5QrcodeSupportedFormats.CODE_128,
+    Html5QrcodeSupportedFormats.CODE_39,
+    Html5QrcodeSupportedFormats.CODE_93,
+    Html5QrcodeSupportedFormats.EAN_13
+  ],
+  verbose: false
+});
       scanFound = false;
 
       await qrScanner.start(
         { facingMode: "environment" },
-        { fps: 10 },
+        {
+  fps: 15,
+  videoConstraints: {
+    facingMode: "environment",
+    width: { ideal: 1920 },
+    height: { ideal: 1080 }
+  }
+},
         async (decodedText) => {
           if (scanFound) return;
           scanFound = true;
