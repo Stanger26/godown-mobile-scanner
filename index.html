@@ -150,7 +150,7 @@
 
       await qrScanner.start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 260, height: 130 } },
+        { fps: 10 },
         async (decodedText) => {
           if (scanFound) return;
           scanFound = true;
