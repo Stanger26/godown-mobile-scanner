@@ -227,25 +227,69 @@
     scanResult.textContent = "Camera stopped.";
   });
 
+
 document.getElementById("submitManualBarcode")
-  .addEventListener("click", () => {
-
-    if (!mobileSession) {
-      alert("Please sign in first.");
-      return;
-    }
-
+  .addEventListener("click", async () => {
     const barcode = document
       .getElementById("manualBarcode")
       .value.trim().toUpperCase();
 
-    if (!barcode) {
-      alert("Please enter a barcode.");
+    const resultBox = document.getElementById("scanResult");
+    const button = document.getElementById("submitManualBarcode");
+
+    if (!mobileSession) {
+      resultBox.textContent = "Please sign in again.";
       return;
     }
 
-    document.getElementById("scanResult").textContent =
-      "Entered barcode: " + barcode;
+    if (!barcode) {
+      resultBox.textContent = "Please enter a barcode.";
+      return;
+    }
+
+    button.disabled = true;
+    resultBox.textContent = "Finding product...";
+
+    try {
+      const response = await fetch(
+        "https://amrut-mobile-api.amolhabibb.workers.dev/lookup",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            token: mobileSession,
+            barcode: barcode
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success || !result.product) {
+        throw new Error(result.message || "Product not found.");
+      }
+
+      const product = result.product;
+
+      resultBox.textContent =
+        "Product: " + product.item + "\n" +
+        "Brand: " + product.brand + "\n" +
+        "Category: " + product.category + "\n" +
+        "Code: " + product.code + "\n" +
+        "Available Qty: " + product.qty;
+
+      resultBox.style.whiteSpace = "pre-line";
+
+    } catch (error) {
+      resultBox.textContent =
+        error.message || "Could not find product.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
 
   });
 
