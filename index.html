@@ -63,6 +63,29 @@
 </button>
 <p id="scanResult" role="status" aria-live="polite"></p>
 
+      
+<div style="margin-top:20px">
+  <h2>Enter Barcode Manually</h2>
+
+  <label for="manualBarcode">Product barcode / code</label>
+  <input
+    id="manualBarcode"
+    type="text"
+    placeholder="Example: ASH1064"
+    autocomplete="off"
+    autocapitalize="characters"
+  >
+
+  <button
+    class="primary"
+    type="button"
+    id="submitManualBarcode"
+  >
+    Find Product
+  </button>
+</div>
+
+
       <p class="note">The scanner will identify the product before any stock quantity is changed.</p>
     </section>
   </main>
@@ -202,6 +225,28 @@
     stopCamera.hidden = true;
     startCamera.disabled = false;
     scanResult.textContent = "Camera stopped.";
+  });
+
+document.getElementById("submitManualBarcode")
+  .addEventListener("click", () => {
+
+    if (!mobileSession) {
+      alert("Please sign in first.");
+      return;
+    }
+
+    const barcode = document
+      .getElementById("manualBarcode")
+      .value.trim().toUpperCase();
+
+    if (!barcode) {
+      alert("Please enter a barcode.");
+      return;
+    }
+
+    document.getElementById("scanResult").textContent =
+      "Entered barcode: " + barcode;
+
   });
 
 </script>
