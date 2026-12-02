@@ -88,7 +88,7 @@
 
       <p class="note">The scanner will identify the product before any stock quantity is changed.</p>
       
-<section id="stockConfirmation" class="hidden">
+<section id="stockConfirmation" style="display:none;">
   <h2>Confirm Stock Movement</h2>
 
   <p id="selectedProduct"></p>
@@ -286,8 +286,7 @@ document.getElementById("submitManualBarcode")
     resultBox.textContent = "Finding product...";
     selectedBarcode = null;
 
-document.getElementById("stockConfirmation")
-  .classList.add("hidden");
+document.getElementById("stockConfirmation").style.display = "block";
 
     try {
       const response = await fetch(
@@ -317,8 +316,7 @@ document.getElementById("selectedProduct").textContent =
   product.item + " | " +
   product.category + " | Available: " + product.qty;
 
-document.getElementById("stockConfirmation")
-  .classList.remove("hidden");
+document.getElementById("stockConfirmation").style.display = "none";
 
 document.getElementById("stockStatus").textContent = "";
 
