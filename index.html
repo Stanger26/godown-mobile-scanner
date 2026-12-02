@@ -131,6 +131,7 @@
     "https://amrut-mobile-api.amolhabibb.workers.dev/login";
 
   let mobileSession = null;
+  let selectedBarcode = null;
 
   const loginBtn = document.getElementById("loginBtn");
   const loginStatus = document.getElementById("loginStatus");
@@ -283,6 +284,10 @@ document.getElementById("submitManualBarcode")
 
     button.disabled = true;
     resultBox.textContent = "Finding product...";
+    selectedBarcode = null;
+
+document.getElementById("stockConfirmation")
+  .classList.add("hidden");
 
     try {
       const response = await fetch(
@@ -306,6 +311,16 @@ document.getElementById("submitManualBarcode")
       }
 
       const product = result.product;
+      selectedBarcode = product.barcode;
+
+document.getElementById("selectedProduct").textContent =
+  product.item + " | " +
+  product.category + " | Available: " + product.qty;
+
+document.getElementById("stockConfirmation")
+  .classList.remove("hidden");
+
+document.getElementById("stockStatus").textContent = "";
 
       resultBox.textContent =
         "Product: " + product.item + "\n" +
