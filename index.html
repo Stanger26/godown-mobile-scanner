@@ -342,6 +342,121 @@ document.getElementById("stockStatus").textContent = "";
     }
   });
 
+let pendingTransaction = null;
+
+document.getElementById("confirmStock")
+  .addEventListener("click", async () => {
+
+    const button = document.getElementById("confirmStock");
+    const status = document.getElementById("stockStatus");
+
+    if (!mobileSession || !selectedBarcode) {
+      status.textContent = "Find a product first.";
+      return;
+    }
+
+    const barcode = selectedBarcode;
+    const stockAction =
+      document.getElementById("stockAction").value;
+
+    const quantity =
+      Number(document.getElementById("stockQuantity").value);
+
+    if (!Number.isSafeInteger(quantity) ||
+        quantity < 1 || quantity > 1000) {
+      status.textContent = "Enter a quantity from 1 to 1000.";
+      return;
+    }
+
+    // Reuse the same ID if a request must be retried.
+    if (pendingTransaction) {
+      if (pendingTransaction.barcode !== barcode ||
+          pendingTransaction.stockAction !== stockAction ||
+          pendingTransaction.quantity !== quantity) {
+        status.textContent =
+          "Previous transaction is unresolved. Restore its " +
+          "original barcode, action and quantity before retrying.";
+        return;
+      }
+    } else {
+      pendingTransaction = {
+        barcode,
+        stockAction,
+        quantity,
+        transactionId: crypto.randomUUID()
+      };
+    }
+
+    const tx = pendingTransaction;
+
+    if (!confirm(
+      stockAction + "\n" +
+      "Barcode: " + barcode + "\n" +
+      "Quantity: " + quantity + "\n\n" +
+      "Confirm this stock movement?"
+    )) {
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Updating stock...";
+
+    try {
+      const response = await fetch(
+        "https://amrut-mobile-api.amolhabibb.workers.dev/update-stock",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            token: mobileSession,
+            ...tx
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success ||
+          !result.transaction) {
+        throw new Error(result.message || "Update failed.");
+      }
+
+      const updated = result.transaction;
+
+      status.textContent =
+        (updated.alreadyProcessed
+          ? "Previously completed transaction confirmed."
+          : "Stock updated successfully!") +
+        "\nProduct: " + updated.item +
+        "\nMovement: " + updated.action +
+        "\nQuantity: " + updated.qtyChanged +
+        "\nNew stock: " + updated.qtyAfter +
+        "\nStaff: " + updated.staffName;
+
+      status.style.whiteSpace = "pre-line";
+
+      pendingTransaction = null;
+      selectedBarcode = null;
+
+      document.getElementById("stockConfirmation")
+        .style.display = "none";
+
+      document.getElementById("scanResult").textContent =
+        status.textContent;
+
+    } catch (error) {
+      status.textContent =
+        (error.message || "Request failed.") +
+        "\nIf needed, retry with the same details. " +
+        "Do not start a new transaction until this is resolved.";
+      status.style.whiteSpace = "pre-line";
+    } finally {
+      button.disabled = !pendingTransaction;
+    }
+  });
+
 </script>
 </body>
 </html>
