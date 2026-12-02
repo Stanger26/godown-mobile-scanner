@@ -87,6 +87,40 @@
 
 
       <p class="note">The scanner will identify the product before any stock quantity is changed.</p>
+      
+<section id="stockConfirmation" class="hidden">
+  <h2>Confirm Stock Movement</h2>
+
+  <p id="selectedProduct"></p>
+
+  <label for="stockAction">Movement type</label>
+  <select id="stockAction" style="width:100%;padding:12px;font-size:16px">
+    <option value="STOCK IN">Stock IN</option>
+    <option value="STOCK OUT">Stock OUT</option>
+  </select>
+
+  <label for="stockQuantity">Quantity</label>
+  <input
+    id="stockQuantity"
+    type="number"
+    min="1"
+    max="1000"
+    step="1"
+    value="1"
+  >
+
+  <button
+    class="primary"
+    id="confirmStock"
+    type="button"
+    disabled
+  >
+    Confirm Stock Movement — Not Enabled Yet
+  </button>
+
+  <p id="stockStatus" role="status" aria-live="polite"></p>
+</section>
+
     </section>
   </main>
  
