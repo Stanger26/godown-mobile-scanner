@@ -455,8 +455,11 @@ document.getElementById("confirmStock")
         "Do not start a new transaction until this is resolved.";
       status.style.whiteSpace = "pre-line";
     } finally {
-      button.disabled = !pendingTransaction;
-    }
+  button.disabled = false;
+
+  document.getElementById("stockConfirmation")
+    .style.display = selectedBarcode ? "block" : "none";
+}
   });
 
 </script>
