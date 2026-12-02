@@ -285,6 +285,7 @@ document.getElementById("submitManualBarcode")
     button.disabled = true;
     resultBox.textContent = "Finding product...";
     selectedBarcode = null;
+    document.getElementById("confirmStock").disabled = true;
 
 document.getElementById("stockConfirmation").style.display = "block";
 
@@ -311,6 +312,10 @@ document.getElementById("stockConfirmation").style.display = "block";
 
       const product = result.product;
       selectedBarcode = product.barcode;
+      document.getElementById("confirmStock").disabled = false;
+
+document.getElementById("confirmStock").textContent =
+  "Confirm Stock Movement";
 
 document.getElementById("selectedProduct").textContent =
   product.item + " | " +
